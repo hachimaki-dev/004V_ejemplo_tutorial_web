@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fundamentos HTTP con Python: El Restaurante de Datos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FAF9F6; /* Warm off-white */
+            color: #333333;
+        }
+        
+        .font-mono {
+            font-family: 'Fira Code', monospace;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+        
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c5bba8; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a39681; 
+        }
+
+        .tab-active {
+            border-bottom: 3px solid #d97757;
+            color: #d97757;
+            font-weight: 600;
+        }
+        
+        .code-highlight {
+            color: #d97757;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Chosen Palette: Warm Academic Minimalist (Background: #FAF9F6, Text: #333333, Accents: #d97757 Terracotta / #4a5568 Slate) -->
+    
+    <!-- Application Structure Plan: This SPA is designed as a linear, structured learning module. 
+         1. Hero/Intro: Sets the context. 
+         2. Conceptualization (The Analogy): Uses an interactive HTML diagram to demystify Client/Server architecture using the requested restaurant metaphor. 
+         3. Technical Implementation (The Code): Shows the minimal viable Python code with an interactive "Execution Simulator" to bridge theory and practice. 
+         4. Practice Lab: Presents the 3 challenges in progressive difficulty cards. 
+         5. Toolbox & Visualization: Lists the APIs and includes a functional Chart.js visualization simulating PokeAPI data to demonstrate what can be done with the fetched data, fulfilling the charting requirement while staying relevant to the pedagogy. -->
+         
+    <!-- Visualization & Content Choices: 
+         - Analogy -> Goal: Conceptual Understanding -> Method: Interactive HTML/CSS buttons acting as a flow diagram -> Interaction: Click to reveal concept details -> Justification: Breaks down abstract concepts into tangible, explorable mental models. (NO SVG)
+         - Code Snippet -> Goal: Practical Application -> Method: Styled text block + Simulated Terminal -> Interaction: 'Run' button triggers JS string output -> Justification: Gives immediate visual feedback of what the code does without needing a backend environment.
+         - Challenges -> Goal: Assessment & Inspiration -> Method: Grid of Cards -> Interaction: Hover states -> Justification: Clear separation of difficulty levels.
+         - PokeAPI Data Demo -> Goal: Demonstrate Data Utility -> Method: Radar Chart via Chart.js -> Interaction: Hover tooltips -> Justification: Shows learners *why* we fetch data (to visualize and analyze it), directly fulfilling technical requirements while maintaining thematic consistency. (NO SVG, NO Mermaid) -->
+         
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Navigation -->
+    <nav class="fixed w-full bg-white/90 backdrop-blur-md border-b border-stone-200 z-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl mr-2">🌐</span>
+                    <span class="font-bold text-stone-800 text-lg">Python API Mastery</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-stone-600">
+                    <a href="#concepto" class="hover:text-[#d97757] transition-colors">1. El Concepto</a>
+                    <a href="#codigo" class="hover:text-[#d97757] transition-colors">2. El Código</a>
+                    <a href="#laboratorio" class="hover:text-[#d97757] transition-colors">3. Laboratorio</a>
+                    <a href="#herramientas" class="hover:text-[#d97757] transition-colors">4. Herramientas</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="pt-32 pb-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto text-center">
+        <span class="uppercase tracking-widest text-xs font-bold text-[#d97757] mb-4 block">Módulo Interactivo</span>
+        <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-stone-800 tracking-tight mb-6">
+            Conecta tu código <br> con el mundo real.
+        </h1>
+        <p class="text-xl text-stone-600 max-w-2xl mx-auto mb-10 leading-relaxed">
+            Aprende qué es el protocolo HTTP y cómo usar la librería <code class="bg-stone-200 px-2 py-1 rounded text-sm text-stone-800 font-mono">requests</code> de Python para extraer información de internet. Sin tecnicismos, paso a paso.
+        </p>
+        <a href="#concepto" class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-[#d97757] hover:bg-[#c06548] transition-colors shadow-sm">
+            Iniciar la Lección
+        </a>
+    </header>
+
+    <!-- Section 1: El Concepto -->
+    <section id="concepto" class="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+        <div class="mb-10 text-center">
+            <h2 class="text-3xl font-bold text-stone-800 mb-4">1. La Analogía del Restaurante</h2>
+            <p class="text-lg text-stone-600 max-w-3xl mx-auto">
+                Olvídate de servidores y protocolos por un momento. Imagina que hacer una petición en internet es exactamente igual que pedir comida en tu restaurante favorito. <strong>Haz clic en cada elemento para explorar.</strong>
+            </p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-8">
+            <!-- Interactive Diagram (HTML/CSS) -->
+            <div class="flex flex-col md:flex-row justify-between items-center mb-12 relative">
+                <!-- Line connecting elements -->
+                <div class="hidden md:block absolute top-1/2 left-10 right-10 h-1 bg-stone-200 -z-10 transform -translate-y-1/2"></div>
+                
+                <button onclick="showAnalogy('client')" class="bg-stone-50 hover:bg-orange-50 border-2 border-stone-200 hover:border-[#d97757] rounded-xl p-6 flex flex-col items-center w-full md:w-1/4 transition-all focus:outline-none focus:ring-2 focus:ring-[#d97757] mb-4 md:mb-0">
+                    <span class="text-4xl mb-3">🧑‍💻</span>
+                    <span class="font-bold text-stone-800">Tú (El Cliente)</span>
+                </button>
+
+                <div class="flex flex-col items-center w-full md:w-1/4 mb-4 md:mb-0">
+                    <button onclick="showAnalogy('request')" class="bg-[#d97757] text-white rounded-full py-2 px-6 font-semibold shadow-md hover:bg-[#c06548] transition-all transform hover:scale-105 mb-2 focus:outline-none">
+                        GET (Pedir menú) ➔
+                    </button>
+                    <button onclick="showAnalogy('response')" class="bg-stone-700 text-white rounded-full py-2 px-6 font-semibold shadow-md hover:bg-stone-600 transition-all transform hover:scale-105 focus:outline-none">
+                        ⬅ JSON (El Plato)
+                    </button>
+                </div>
+
+                <button onclick="showAnalogy('server')" class="bg-stone-50 hover:bg-orange-50 border-2 border-stone-200 hover:border-[#d97757] rounded-xl p-6 flex flex-col items-center w-full md:w-1/4 transition-all focus:outline-none focus:ring-2 focus:ring-[#d97757]">
+                    <span class="text-4xl mb-3">🍽️</span>
+                    <span class="font-bold text-stone-800">El Restaurante</span>
+                </button>
+            </div>
+
+            <!-- Dynamic Content Box -->
+            <div id="analogy-description" class="bg-stone-50 rounded-lg p-6 border-l-4 border-[#d97757] min-h-[120px] flex items-center">
+                <p class="text-lg text-stone-700 italic">Haz clic en los elementos de arriba para descubrir cómo funciona la comunicación web.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: El Código -->
+    <section id="codigo" class="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+        <div class="mb-10 text-center">
+            <h2 class="text-3xl font-bold text-stone-800 mb-4">2. De la Web a tu Diccionario</h2>
+            <p class="text-lg text-stone-600 max-w-3xl mx-auto">
+                La herramienta estándar en Python para esto es la librería <code class="font-mono bg-stone-200 px-1 rounded">requests</code>. Es humana, fácil de leer y muy poderosa.
+            </p>
+        </div>
+
+        <div class="mb-8 p-4 bg-stone-800 rounded-lg text-stone-200 font-mono text-sm max-w-xl mx-auto shadow-inner flex items-center justify-between">
+            <div>
+                <span class="text-stone-400"># Paso 0: Instalar en tu terminal</span><br>
+                <span class="text-green-400">$</span> pip install requests
+            </div>
+            <span class="text-2xl cursor-default" title="Abre tu terminal y escribe este comando">💻</span>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- Code Block -->
+            <div class="bg-[#1e1e1e] rounded-xl overflow-hidden shadow-lg border border-stone-700 flex flex-col">
+                <div class="bg-[#2d2d2d] px-4 py-2 flex items-center space-x-2 border-b border-stone-700">
+                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                    <span class="text-stone-400 text-xs ml-2 font-mono">script.py</span>
+                </div>
+                <div class="p-6 overflow-x-auto text-sm font-mono leading-relaxed text-stone-300 flex-grow">
+<span class="text-purple-400">import</span> requests
+
+<span class="text-stone-500"># 1. La URL (El restaurante)</span>
+url = <span class="text-green-300">"https://jsonplaceholder.typicode.com/users/1"</span>
+
+<span class="text-stone-500"># 2. Hacemos la petición GET (Pedir al mesero)</span>
+respuesta = requests.get(url)
+
+<span class="text-stone-500"># 3. Convertimos a diccionario (Nos traen el plato)</span>
+datos = respuesta.json()
+
+<span class="text-stone-500"># 4. ¡Úsalo como diccionario normal!</span>
+<span class="text-blue-300">print</span>(<span class="text-green-300">f"Nombre: </span>{datos[<span class="text-yellow-300">'name'</span>]}<span class="text-green-300">"</span>)
+<span class="text-blue-300">print</span>(<span class="text-green-300">f"Ciudad: </span>{datos[<span class="text-yellow-300">'address'</span>][<span class="text-yellow-300">'city'</span>]}<span class="text-green-300">"</span>)
+                </div>
+                <div class="bg-[#2d2d2d] p-4 text-right">
+                    <button onclick="simulateExecution()" class="bg-[#d97757] hover:bg-[#c06548] text-white px-4 py-2 rounded text-sm font-bold transition-colors">
+                        ▶ Ejecutar Código
+                    </button>
+                </div>
+            </div>
+
+            <!-- Terminal Output -->
+            <div class="bg-black rounded-xl overflow-hidden shadow-lg border border-stone-800 flex flex-col">
+                <div class="bg-stone-900 px-4 py-2 text-stone-400 text-xs font-mono border-b border-stone-800">
+                    Terminal / Consola
+                </div>
+                <div class="p-6 font-mono text-sm text-green-400 flex-grow relative">
+                    <div id="terminal-output">
+                        <span class="text-stone-500">Esperando ejecución...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Laboratorio de Práctica -->
+    <section id="laboratorio" class="bg-stone-100 py-16 px-4 sm:px-6 lg:px-8 mt-16">
+        <div class="max-w-6xl mx-auto">
+            <div class="mb-12 text-center">
+                <h2 class="text-3xl font-bold text-stone-800 mb-4">3. Laboratorio de Práctica</h2>
+                <p class="text-lg text-stone-600 max-w-3xl mx-auto">
+                    Una vez que tienes los datos en un diccionario o lista de Python, tu imaginación es el límite. Aquí tienes tres niveles de proyectos para construir.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Nivel 1 -->
+                <div class="bg-white rounded-xl p-8 border border-stone-200 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-green-100 text-green-800 text-xs font-bold px-3 py-1 rounded-bl-lg">Básico</div>
+                    <div class="text-4xl mb-4">📇</div>
+                    <h3 class="text-xl font-bold text-stone-800 mb-2">Tarjeta de Presentación</h3>
+                    <p class="text-stone-600 mb-4 text-sm">Muestra los datos de forma bonita en la consola.</p>
+                    <div class="bg-stone-50 p-4 rounded-lg border border-stone-100">
+                        <h4 class="font-bold text-xs uppercase text-stone-500 mb-2">Tu Misión:</h4>
+                        <p class="text-sm text-stone-700">Crea un programa que al pedir un ID numérico de usuario, imprima una "credencial" visual en texto con su nombre, email y empresa.</p>
+                    </div>
+                </div>
+
+                <!-- Nivel 2 -->
+                <div class="bg-white rounded-xl p-8 border border-stone-200 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-bl-lg">Medio</div>
+                    <div class="text-4xl mb-4">🔍</div>
+                    <h3 class="text-xl font-bold text-stone-800 mb-2">Buscador con Filtros</h3>
+                    <p class="text-stone-600 mb-4 text-sm">Pide una lista de elementos y deja que el usuario interactúe.</p>
+                    <div class="bg-stone-50 p-4 rounded-lg border border-stone-100">
+                        <h4 class="font-bold text-xs uppercase text-stone-500 mb-2">Tu Misión:</h4>
+                        <p class="text-sm text-stone-700">Usa la API de <em>Rick and Morty</em>. Trae 20 personajes y haz un menú en consola: "¿Quieres ver solo los que están Vivos o Muertos?". Filtra la lista según la respuesta.</p>
+                    </div>
+                </div>
+
+                <!-- Nivel 3 -->
+                <div class="bg-white rounded-xl p-8 border border-stone-200 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-red-100 text-red-800 text-xs font-bold px-3 py-1 rounded-bl-lg">Avanzado</div>
+                    <div class="text-4xl mb-4">📊</div>
+                    <h3 class="text-xl font-bold text-stone-800 mb-2">Ordenamiento por Ranking</h3>
+                    <p class="text-stone-600 mb-4 text-sm">Manipula datos numéricos masivos.</p>
+                    <div class="bg-stone-50 p-4 rounded-lg border border-stone-100">
+                        <h4 class="font-bold text-xs uppercase text-stone-500 mb-2">Tu Misión:</h4>
+                        <p class="text-sm text-stone-700">Usa una API de criptomonedas o del clima. Extrae los datos y crea una tabla en consola que ordene la información (ej. de la moneda más cara a la más barata).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: Herramientas y APIs -->
+    <section id="herramientas" class="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+        <div class="mb-12 text-center">
+            <h2 class="text-3xl font-bold text-stone-800 mb-4">4. Tu Caja de Herramientas</h2>
+            <p class="text-lg text-stone-600 max-w-3xl mx-auto">
+                Estas APIs son "llave en mano", perfectas para tus primeros pasos porque no piden registros, correos ni contraseñas.
+            </p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-12 items-start">
+            <!-- Table of APIs -->
+            <div class="bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden">
+                <table class="min-w-full divide-y divide-stone-200">
+                    <thead class="bg-stone-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-stone-500 uppercase tracking-wider">API</th>
+                            <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-stone-500 uppercase tracking-wider">¿Qué te da?</th>
+                            <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-stone-500 uppercase tracking-wider">Ideal para...</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-stone-200 text-sm">
+                        <tr class="hover:bg-stone-50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap font-bold text-[#d97757]">JSONPlaceholder</td>
+                            <td class="px-6 py-4 text-stone-600">Usuarios, tareas, posts ficticios.</td>
+                            <td class="px-6 py-4 text-stone-600">Aprender la estructura básica de los diccionarios.</td>
+                        </tr>
+                        <tr class="hover:bg-stone-50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap font-bold text-[#d97757]">PokeAPI</td>
+                            <td class="px-6 py-4 text-stone-600">Datos detallados de todos los Pokémon.</td>
+                            <td class="px-6 py-4 text-stone-600">Practicar navegación por diccionarios anidados.</td>
+                        </tr>
+                        <tr class="hover:bg-stone-50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap font-bold text-[#d97757]">Open-Meteo</td>
+                            <td class="px-6 py-4 text-stone-600">El clima actual por coordenadas.</td>
+                            <td class="px-6 py-4 text-stone-600">Trabajar con números, fechas y datos reales.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Interactive Visualization Example -->
+            <div class="bg-white rounded-xl p-8 border border-stone-200 shadow-sm">
+                <h3 class="text-xl font-bold text-stone-800 mb-2">¿Para qué extraemos datos?</h3>
+                <p class="text-sm text-stone-600 mb-6">
+                    El objetivo final de extraer información con Python es analizarla y visualizarla. Aquí tienes un ejemplo interactivo de lo que podrías programar después de obtener los <em>Stats</em> de un Pokémon desde PokeAPI.
+                </p>
+                
+                <div class="flex justify-center space-x-4 mb-6">
+                    <button onclick="loadPokemonStats('Pikachu')" class="px-4 py-2 bg-yellow-400 text-yellow-900 font-bold rounded shadow hover:bg-yellow-300 transition-colors">⚡ Pikachu</button>
+                    <button onclick="loadPokemonStats('Charizard')" class="px-4 py-2 bg-orange-500 text-white font-bold rounded shadow hover:bg-orange-400 transition-colors">🔥 Charizard</button>
+                    <button onclick="loadPokemonStats('Gengar')" class="px-4 py-2 bg-purple-600 text-white font-bold rounded shadow hover:bg-purple-500 transition-colors">👻 Gengar</button>
+                </div>
+
+                <!-- Canvas for Chart.js enclosed in a constrained div -->
+                <div class="chart-container">
+                    <canvas id="statsChart"></canvas>
+                </div>
+                <p class="text-xs text-center text-stone-400 mt-4">Gráfico renderizado localmente simulando datos extraídos de una API.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-stone-900 text-stone-400 py-8 text-center text-sm">
+        <p>Diseño Instruccional Interactivos - Aprendizaje Práctico de Python</p>
+    </footer>
+
+    <!-- Javascript Logic -->
+    <script>
+        // --- 1. Analogy Logic ---
+        const analogyData = {
+            client: {
+                title: "Tú (Tu programa de Python)",
+                text: "Eres tú escribiendo código. Cuando usas la librería <code>requests</code>, estás preparando las instrucciones para pedirle información al mundo exterior, igual que cuando revisas qué quieres pedir en un restaurante antes de llamar al mesero."
+            },
+            request: {
+                title: "La Petición GET (Llamar al mesero)",
+                text: "Es cuando miras al mesero y le dices: <em>'Tráeme la carta, por favor'</em>. En programación, un método <strong>GET</strong> significa que solo estás pidiendo leer información, no estás enviando ni modificando nada en el servidor."
+            },
+            response: {
+                title: "La Respuesta JSON (El Plato preparado)",
+                text: "El restaurante no te trae los ingredientes crudos, te trae un plato terminado. En la web, el servidor te devuelve la información empacada en un formato llamado <strong>JSON</strong>, el cual Python automáticamente desempaqueta y convierte en un <strong>Diccionario</strong> fácil de leer."
+            },
+            server: {
+                title: "El Servidor (El Restaurante / Cocina)",
+                text: "Es una computadora muy potente ubicada en otra parte del mundo que almacena la información (la base de datos). Espera a que lleguen peticiones, busca lo que pediste en su 'cocina' y te lo envía de vuelta."
+            }
+        };
+
+        function showAnalogy(key) {
+            const displayBox = document.getElementById('analogy-description');
+            displayBox.innerHTML = `
+                <div>
+                    <h4 class="font-bold text-xl text-stone-800 mb-2">${analogyData[key].title}</h4>
+                    <p class="text-stone-700 leading-relaxed">${analogyData[key].text}</p>
+                </div>
+            `;
+        }
+
+        // --- 2. Code Execution Simulator Logic ---
+        function simulateExecution() {
+            const terminal = document.getElementById('terminal-output');
+            terminal.innerHTML = '<span class="text-stone-500">Iniciando conexión a https://jsonplaceholder.typicode.com...</span>';
+            
+            setTimeout(() => {
+                terminal.innerHTML += '<br><span class="text-yellow-400">Petición GET enviada. Esperando respuesta... 200 OK</span>';
+                
+                setTimeout(() => {
+                    terminal.innerHTML += '<br><br><span class="text-white">Resultado de la ejecución:</span><br>';
+                    terminal.innerHTML += '<span class="text-green-400">> Nombre: Leanne Graham</span><br>';
+                    terminal.innerHTML += '<span class="text-green-400">> Ciudad: Gwenborough</span><br>';
+                    terminal.innerHTML += '<br><span class="text-stone-500">Proceso finalizado con código 0.</span>';
+                }, 800);
+            }, 600);
+        }
+
+        // --- 3. Chart.js Visualization Logic (PokeAPI simulation) ---
+        let myChart = null;
+
+        // Mock data representing what you'd get from parsed JSON
+        const pokemonData = {
+            'Pikachu': {
+                color: 'rgba(250, 204, 21, 0.6)', // Yellow
+                borderColor: 'rgb(202, 138, 4)',
+                stats: [35, 55, 40, 50, 50, 90] // HP, Attack, Defense, Sp. Atk, Sp. Def, Speed
+            },
+            'Charizard': {
+                color: 'rgba(249, 115, 22, 0.6)', // Orange
+                borderColor: 'rgb(194, 65, 12)',
+                stats: [78, 84, 78, 109, 85, 100]
+            },
+            'Gengar': {
+                color: 'rgba(147, 51, 234, 0.6)', // Purple
+                borderColor: 'rgb(107, 33, 168)',
+                stats: [60, 65, 60, 130, 75, 110]
+            }
+        };
+
+        function loadPokemonStats(pokemonName) {
+            const data = pokemonData[pokemonName];
+            const ctx = document.getElementById('statsChart').getContext('2d');
+
+            // Destroy previous chart instance if it exists to allow re-rendering
+            if (myChart != null) {
+                myChart.destroy();
+            }
+
+            myChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['HP', 'Ataque', 'Defensa', 'Ataque Esp.', 'Defensa Esp.', 'Velocidad'],
+                    datasets: [{
+                        label: `Estadísticas Base de ${pokemonName}`,
+                        data: data.stats,
+                        backgroundColor: data.color,
+                        borderColor: data.borderColor,
+                        pointBackgroundColor: data.borderColor,
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: data.borderColor,
+                        borderWidth: 2,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // CRITICAL for filling the container div appropriately
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                            grid: { color: 'rgba(0, 0, 0, 0.1)' },
+                            pointLabels: {
+                                font: {
+                                    family: "'Inter', sans-serif",
+                                    size: 12
+                                },
+                                color: '#4a5568'
+                            },
+                            ticks: {
+                                beginAtZero: true,
+                                max: 140, // Max stat boundary for these examples
+                                display: false // Hide numbers on the web to make it cleaner
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { family: "'Inter', sans-serif" },
+                                color: '#333'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0,0,0,0.8)',
+                            titleFont: { family: "'Inter', sans-serif", size: 14 },
+                            bodyFont: { family: "'Inter', sans-serif", size: 14 },
+                            padding: 10,
+                            displayColors: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // Load default chart on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadPokemonStats('Pikachu');
+        });
+
+    </script>
+</body>
+</html>
